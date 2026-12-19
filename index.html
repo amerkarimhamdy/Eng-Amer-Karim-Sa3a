@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eng Amer Karim — ساعة | ساعة حيط ببندول بالليل</title>
+<meta name="description" content="ساعة حيط خشب ببندول على حيطة أوضة بالليل، بالوقت الحقيقي: عقارب وبندول وتكّة. مشروع تفاعلي من Amer Karim.">
+<style>
+  :root{--ink:#f6f2ea;--dim:#b3aa9c;--brass:#dcc08a;--line:#2c2721}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:#0a0908;color:var(--ink);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;line-height:1.85;-webkit-font-smoothing:antialiased}
+  header.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:rgba(10,9,8,.87);backdrop-filter:blur(9px);border-bottom:1px solid var(--line)}
+  .brand{font-weight:700;letter-spacing:.4px}
+  .brand small{display:block;font-weight:400;color:var(--dim);font-size:11px;letter-spacing:0}
+  nav{display:flex;gap:6px;flex-wrap:wrap}
+  nav button{background:transparent;border:1px solid transparent;color:var(--dim);padding:6px 11px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer}
+  nav button:hover{color:var(--ink);border-color:var(--line)}
+  nav button.on{background:var(--brass);color:#231b0d;font-weight:700}
+  main{max-width:1040px;margin:0 auto;padding:22px 18px 70px}
+  section{display:none;animation:fade .35s ease}
+  section.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h1{font-size:clamp(26px,5vw,40px);margin:8px 0 4px;letter-spacing:-.5px}
+  h2{font-size:clamp(19px,3.4vw,26px);margin:26px 0 8px}
+  p.lead{color:var(--dim);margin:0 0 16px;max-width:64ch}
+  .muted{color:var(--dim);font-size:14px}
+  .stage{position:relative;border-radius:16px;overflow:hidden;border:1px solid #332d26;box-shadow:0 18px 44px rgba(0,0,0,.68)}
+  #scene{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
+  .hud{position:absolute;inset-inline-start:12px;bottom:10px;display:flex;gap:8px;flex-wrap:wrap;font-size:12px}
+  .hud span{background:rgba(10,9,8,.78);border:1px solid #3b342c;padding:4px 10px;border-radius:999px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  button.act{background:#1a1713;border:1px solid #3b342c;color:var(--ink);padding:9px 15px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer}
+  button.act:hover{border-color:var(--brass);color:#fff}
+  button.act.primary{background:var(--brass);color:#231b0d;border-color:var(--brass);font-weight:700}
+  .list{list-style:none;padding:0;margin:12px 0 0}
+  .list li{border-bottom:1px solid var(--line);padding:9px 2px;display:flex;gap:12px;align-items:baseline}
+  .list .t{color:var(--dim);font-size:12px;min-width:58px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+  .card{border:1px solid var(--line);border-radius:12px;padding:14px;background:#15120f}
+  .card h3{margin:0 0 6px;font-size:15px;color:var(--brass)}
+  .card p{margin:0;color:var(--dim);font-size:13.5px}
+  footer{border-top:1px solid var(--line);margin-top:32px;padding-top:14px;color:var(--dim);font-size:13px}
+  .toast{position:fixed;inset-inline:0;bottom:22px;margin:auto;width:max-content;max-width:86vw;background:#f4eee2;color:#1d1710;padding:8px 16px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:60}
+  .toast.on{opacity:1;transform:none}
+  @media (max-width:560px){header.top{padding:10px 12px}nav button{padding:5px 9px;font-size:12px}main{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Eng Amer Karim<small>ساعة · حيطة بالليل</small></div>
+  <nav>
+    <button data-go="s-clock" class="on">الساعة</button>
+    <button data-go="s-tick">التكّة</button>
+    <button data-go="s-log">السجل</button>
+    <button data-go="s-about">عن الموقع</button>
+  </nav>
+</header>
+<main>
+  <section id="s-clock" class="on">
+    <h1>ساعة</h1>
+    <p class="lead">ساعة حيط خشب على حيطة أوضة في نص الليل، بالوقت الحقيقي: عقارب بتلف مع الساعة، وبندول بيتحرك كل ثانية. دوس على الساعة توقف أو تشغّل التكّة، والسجل بيكتب كل مرة بالوقت اللي كانت عليه.</p>
+    <div class="stage">
+      <canvas id="scene" width="1040" height="520" aria-label="ساعة حيط ببندول على حيطة بالليل"></canvas>
+      <div class="hud">
+        <span id="hudTime">الوقت: --:--:--</span>
+        <span id="hudTicks">تكّات: 0</span>
+        <span id="hudState">التكّة: شغالة</span>
+      </div>
+    </div>
+    <div class="row">
+      <button class="act primary" id="btnToggle">اقفل التكّة</button>
+      <button class="act" id="btnSound">شغّل الصوت</button>
+    </div>
+    <p class="muted" id="hint">دوس على الساعة نفسها عشان توقف التكّة أو تشغّلها. العدّاد بيعِدّ الثواني اللي عدّت فعلًا والتكّة شغالة.</p>
+  </section>
+  <section id="s-tick">
+    <h1>التكّة</h1>
+    <p class="lead">العدّاد مش بيعِدّ ضغطات، بيعِدّ ثواني حقيقية: كل ثانية بتعدّي والتكّة شغالة بتزيد واحد.</p>
+    <div class="cards">
+      <div class="card"><h3>العدّاد</h3><p>بيتقري من فرق الوقت الحقيقي بين بداية التشغيل ودلوقتي، مش من عدد الفريمات.</p></div>
+      <div class="card"><h3>الوقت</h3><p>العقارب بتتحرك بتوقيت القاهرة الحقيقي، حتى لو الصفحة كانت مفتوحة من ساعات.</p></div>
+      <div class="card"><h3>السجل</h3><p>سطر لكل مرة توقف أو تشغّل التكّة، فيه الساعة والعدّاد في اللحظة دي.</p></div>
+    </div>
+  </section>
+  <section id="s-log">
+    <h1>السجل</h1>
+    <p class="lead">كل مرة توقف أو تشغّل التكّة بتتكتب هنا.</p>
+    <p class="muted" id="logCount">سطور السجل: 0</p>
+    <ul class="list" id="logList"><li class="muted" id="logEmpty">الساعة لسه ما اتلمستش.</li></ul>
+    <div class="row"><button class="act" id="btnWipe">امسح السجل</button></div>
+  </section>
+  <section id="s-about">
+    <h1>عن الموقع</h1>
+    <p class="lead">الموقع ده HTML و CSS و JavaScript بس، من غير مكتبات ومن غير صور. الحيطة والساعة والإطار والبندول كله مرسوم على canvas.</p>
+    <p class="muted">عمل: Eng Amer Karim.</p>
+    <div class="cards">
+      <div class="card"><h3>ليه ساعة حيط؟</h3><p>لأن صوت التكّة في نص الليل هو الحاجة الوحيدة اللي بتفكّر الواحد إن الوقت بيمشي وهو صاحي.</p></div>
+      <div class="card"><h3>إزاي بيشتغل</h3><p>العقارب بتتحسب من الوقت الحقيقي كل فريم، والبندول بيميل مع الثانية.</p></div>
+      <div class="card"><h3>الأرقام</h3><p>العدّاد والوقت والسجل من نفس الحالة.</p></div>
+    </div>
+    <footer>Eng Amer Karim — ساعة. اتعمل بإيد، من غير صور ولا قوالب.</footer>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id);};
+  var cv=$('scene'), S=cv.getContext('2d');
+  var t=0,last=0, soundOn=false, running=true;
+  var ticks=0, runBase=0, log=[], motes=[];
+
+  function toast(m){var el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(toast._h);toast._h=setTimeout(function(){el.classList.remove('on');},1700);}
+  function pad(n){return (n<10?'0':'')+n;}
+  function clockStr(d){return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());}
+  function rr(x,y,w,h,r){S.beginPath();S.moveTo(x+r,y);S.arcTo(x+w,y,x+w,y+h,r);S.arcTo(x+w,y+h,x,y+h,r);S.arcTo(x,y+h,x,y,r);S.arcTo(x,y,x+w,y,r);S.closePath();}
+
+  function resize(){
+    var w=cv.clientWidth||1040;
+    var h=Math.max(340,Math.min(580,Math.round(w*0.52)));
+    var dpr=Math.min(2,window.devicePixelRatio||1);
+    cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+    cv.style.height=h+'px';
+    S.setTransform(dpr,0,0,dpr,0,0);
+    cv._w=w; cv._h=h;
+    motes=[];
+    for(var i=0;i<14;i++)motes.push({x:Math.random(),y:Math.random(),v:0.00015+Math.random()*0.00035,a:0.03+Math.random()*0.08});
+  }
+
+  function geo(){
+    var W=cv._w,H=cv._h;
+    var R=Math.min(W*0.20,H*0.36);
+    return {W:W,H:H,clock:{cx:W*0.46,cy:H*0.36,r:R},shelf:{x:W*0.66,y:H*0.72,w:W*0.22,h:H*0.018},lamp:{x:W*0.12,y:H*0.12}};
+  }
+
+  /* ---------- numbers ---------- */
+  function paintHud(){
+    $('hudTime').textContent='الوقت: '+clockStr(new Date());
+    $('hudTicks').textContent='تكّات: '+ticks;
+    $('hudState').textContent='التكّة: '+(running?'شغالة':'واقفة');
+  }
+  function paintLog(){
+    $('logCount').textContent='سطور السجل: '+log.length;
+    var ul=$('logList');
+    if(!log.length){ul.innerHTML='<li class="muted" id="logEmpty">الساعة لسه ما اتلمستش.</li>';return;}
+    ul.innerHTML='';
+    for(var i=log.length-1;i>=0;i--){
+      var li=document.createElement('li');
+      var sp=document.createElement('span'); sp.className='t'; sp.textContent=log[i].t;
+      var tx=document.createElement('span'); tx.textContent=log[i].m;
+      li.appendChild(sp); li.appendChild(tx); ul.appendChild(li);
+    }
+  }
+  function addLog(m){ log.push({t:clockStr(new Date()),m:m}); paintLog(); }
+
+  /* ---------- sound ---------- */
+  var AC=null,master=null;
+  function initSound(){
+    if(AC) return;
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    master=AC.createGain(); master.gain.value=0.0; master.connect(AC.destination);
+  }
+  function tickSound(hi){
+    if(!AC||!soundOn) return;
+    var o=AC.createOscillator(), g=AC.createGain();
+    o.type='square'; o.frequency.value=hi?1800:1400;
+    g.gain.setValueAtTime(0.06,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+0.045);
+    o.connect(g); g.connect(master); o.start(); o.stop(AC.currentTime+0.05);
+  }
+  function toggleSound(){
+    initSound(); soundOn=!soundOn;
+    master.gain.setTargetAtTime(soundOn?0.5:0.0,AC.currentTime,0.1);
+    $('btnSound').textContent=soundOn?'اقفل الصوت':'شغّل الصوت';
+  }
+
+  /* ---------- toggling ---------- */
+  function setRunning(v){
+    if(v===running) return;
+    running=v;
+    $('btnToggle').textContent=running?'اقفل التكّة':'شغّل التكّة';
+    paintHud();
+    addLog((running?'شغّلت':'قفلت')+' التكّة — الساعة '+clockStr(new Date())+'، تكّات '+ticks+'.');
+    toast(running?'التكّة رجعت':'التكّة وقفت');
+  }
+
+  /* ---------- drawing ---------- */
+  function drawScene(dt){
+    var g=geo(), W=g.W, H=g.H, c=g.clock;
+    S.clearRect(0,0,W,H);
+
+    /* wall */
+    var wall=S.createLinearGradient(0,0,0,H);
+    wall.addColorStop(0,'#241f19');wall.addColorStop(0.55,'#2d261e');wall.addColorStop(1,'#171310');
+    S.fillStyle=wall;S.fillRect(0,0,W,H);
+    S.strokeStyle='rgba(255,235,200,.028)';S.lineWidth=1;
+    for(var i=0;i<24;i++){var yy=H*i/24;S.beginPath();S.moveTo(0,yy);S.lineTo(W,yy+1);S.stroke();}
+
+    /* lamp */
+    var lp=g.lamp;
+    if(true){
+      var lg=S.createRadialGradient(lp.x,lp.y,8,lp.x,lp.y,W*0.62);
+      lg.addColorStop(0,'rgba(255,224,170,.22)');lg.addColorStop(0.5,'rgba(255,216,158,.08)');
+      lg.addColorStop(1,'rgba(255,216,158,0)');
+      S.fillStyle=lg;S.fillRect(0,0,W,H);
+    }
+    S.fillStyle='#2a231b';
+    S.beginPath();S.moveTo(lp.x-W*0.028,lp.y+H*0.032);S.lineTo(lp.x+W*0.028,lp.y+H*0.032);
+    S.lineTo(lp.x+W*0.015,lp.y);S.lineTo(lp.x-W*0.015,lp.y);S.closePath();S.fill();
+    S.fillStyle='rgba(255,230,180,.95)';
+    rr(lp.x-W*0.017,lp.y+H*0.032,W*0.034,H*0.005,2);S.fill();
+
+    /* clock shadow on wall */
+    S.fillStyle='rgba(0,0,0,.45)';
+    S.beginPath();S.ellipse(c.cx+W*0.012,c.cy+H*0.012,c.r*1.02,c.r*1.02,0,0,6.284);S.fill();
+
+    /* pendulum (behind the body) */
+    var swing=Math.sin(t*Math.PI*2)*0.20;
+    var px=c.cx+Math.sin(swing)*c.r*1.55;
+    var py=c.cy+c.r*1.02+Math.cos(swing)*c.r*1.55;
+    S.strokeStyle='#b9a37a';S.lineWidth=Math.max(2,c.r*0.030);
+    S.beginPath();S.moveTo(c.cx,c.cy+c.r*0.98);S.lineTo(px,py);S.stroke();
+    var bobR=Math.max(7,c.r*0.20);
+    var bg=S.createRadialGradient(px-bobR*0.35,py-bobR*0.35,2,px,py,bobR);
+    bg.addColorStop(0,'#f0d9a4');bg.addColorStop(0.6,'#c8a866');bg.addColorStop(1,'#7d6231');
+    S.fillStyle=bg;
+    S.beginPath();S.arc(px,py,bobR,0,6.284);S.fill();
+    S.strokeStyle='rgba(60,44,18,.55)';S.lineWidth=1.4;S.stroke();
+
+    /* clock body: wood frame */
+    var frG=S.createLinearGradient(c.cx-c.r,c.cy-c.r,c.cx+c.r,c.cy+c.r);
+    frG.addColorStop(0,'#8a6238');frG.addColorStop(0.5,'#5f4324');frG.addColorStop(1,'#3d2a15');
+    S.fillStyle=frG;
+    S.beginPath();S.arc(c.cx,c.cy,c.r,0,6.284);S.fill();
+    S.strokeStyle='rgba(20,14,8,.7)';S.lineWidth=2;S.stroke();
+    /* inner ring */
+    S.fillStyle='#2a2119';
+    S.beginPath();S.arc(c.cx,c.cy,c.r*0.93,0,6.284);S.fill();
+    /* face */
+    var face=S.createRadialGradient(c.cx-c.r*0.25,c.cy-c.r*0.3,c.r*0.1,c.cx,c.cy,c.r*0.90);
+    face.addColorStop(0,'#f6efe0');face.addColorStop(0.7,'#e6dcc8');face.addColorStop(1,'#cdc1a8');
+    S.fillStyle=face;
+    S.beginPath();S.arc(c.cx,c.cy,c.r*0.88,0,6.284);S.fill();
+    S.strokeStyle='rgba(120,100,70,.35)';S.lineWidth=1;S.stroke();
+
+    /* minute ticks */
+    for(var m=0;m<60;m++){
+      var a=(m/60)*Math.PI*2-Math.PI/2;
+      var big=(m%5===0);
+      var r1=c.r*(big?0.74:0.79), r2=c.r*0.84;
+      S.strokeStyle=big?'rgba(60,48,30,.85)':'rgba(90,76,52,.45)';
+      S.lineWidth=big?Math.max(2,c.r*0.026):Math.max(1,c.r*0.010);
+      S.beginPath();
+      S.moveTo(c.cx+Math.cos(a)*r1,c.cy+Math.sin(a)*r1);
+      S.lineTo(c.cx+Math.cos(a)*r2,c.cy+Math.sin(a)*r2);
+      S.stroke();
+    }
+    /* numerals */
+    var nums=['١٢','٣','٦','٩'];
+    S.fillStyle='#3a3020';
+    S.font='bold '+Math.round(c.r*0.20)+'px "Segoe UI",Tahoma,sans-serif';
+    S.textAlign='center';S.textBaseline='middle';
+    for(var n=0;n<4;n++){
+      var na=(n/4)*Math.PI*2-Math.PI/2;
+      S.fillText(nums[n],c.cx+Math.cos(na)*c.r*0.62,c.cy+Math.sin(na)*c.r*0.62);
+    }
+    /* brand line */
+    S.fillStyle='rgba(70,56,34,.7)';
+    S.font=Math.round(c.r*0.10)+'px "Segoe UI",Tahoma,sans-serif';
+    S.fillText('Eng Amer Karim',c.cx,c.cy+c.r*0.42);
+
+    /* hands from real time */
+    var now=new Date();
+    var sec=now.getSeconds()+now.getMilliseconds()/1000;
+    var min=now.getMinutes()+sec/60;
+    var hr=(now.getHours()%12)+min/60;
+    function hand(angle,len,wid,col){
+      S.strokeStyle=col;S.lineWidth=wid;S.lineCap='round';
+      S.beginPath();S.moveTo(c.cx-Math.cos(angle)*c.r*0.08,c.cy-Math.sin(angle)*c.r*0.08);
+      S.lineTo(c.cx+Math.cos(angle)*len,c.cy+Math.sin(angle)*len);S.stroke();
+    }
+    hand(hr/12*Math.PI*2-Math.PI/2,c.r*0.48,Math.max(4,c.r*0.062),'#241c12');
+    hand(min/60*Math.PI*2-Math.PI/2,c.r*0.68,Math.max(3,c.r*0.044),'#241c12');
+    hand(sec/60*Math.PI*2-Math.PI/2,c.r*0.74,Math.max(1.4,c.r*0.018),'#9a6b2c');
+    /* center cap */
+    S.fillStyle='#b08a4e';
+    S.beginPath();S.arc(c.cx,c.cy,Math.max(3,c.r*0.045),0,6.284);S.fill();
+    S.fillStyle='rgba(255,245,220,.7)';
+    S.beginPath();S.arc(c.cx-c.r*0.012,c.cy-c.r*0.012,Math.max(1.4,c.r*0.016),0,6.284);S.fill();
+
+    /* glass sheen on the face */
+    var sh=S.createLinearGradient(c.cx-c.r,c.cy-c.r,c.cx+c.r,c.cy+c.r);
+    sh.addColorStop(0,'rgba(255,255,255,.16)');sh.addColorStop(0.4,'rgba(255,255,255,.02)');
+    sh.addColorStop(1,'rgba(255,255,255,0)');
+    S.fillStyle=sh;
+    S.beginPath();S.arc(c.cx,c.cy,c.r*0.88,0,6.284);S.fill();
+
+    /* shelf below with a small vase */
+    var shf=g.shelf;
+    S.fillStyle='rgba(0,0,0,.45)';S.fillRect(shf.x,shf.y+shf.h,shf.w,H*0.010);
+    var swg=S.createLinearGradient(0,shf.y,0,shf.y+shf.h);
+    swg.addColorStop(0,'#8a6238');swg.addColorStop(1,'#452d18');
+    S.fillStyle=swg;S.fillRect(shf.x,shf.y,shf.w,shf.h);
+    S.fillStyle='rgba(255,232,190,.20)';S.fillRect(shf.x,shf.y,shf.w,H*0.003);
+    S.fillStyle='rgba(120,150,140,.65)';
+    rr(shf.x+shf.w*0.35,shf.y-H*0.058,shf.w*0.20,H*0.058,4);S.fill();
+    S.fillStyle='rgba(255,255,255,.16)';
+    rr(shf.x+shf.w*0.37,shf.y-H*0.052,shf.w*0.05,H*0.045,3);S.fill();
+
+    /* dust */
+    motes.forEach(function(mt){
+      mt.y-=mt.v; if(mt.y<0)mt.y=1;
+      S.fillStyle='rgba(255,236,200,'+mt.a+')';
+      S.beginPath();S.arc(mt.x*W,mt.y*H,1.1,0,6.284);S.fill();
+    });
+  }
+
+  /* ---------- loop ---------- */
+  var lastSec=-1;
+  function loop(ts){
+    if(!last) last=ts;
+    var dt=Math.min(48,ts-last); last=ts;
+    t+=dt/1000;
+    var cur=Math.floor(Date.now()/1000);
+    if(running){
+      if(lastSec<0) lastSec=cur;
+      if(cur>lastSec){
+        var add=cur-lastSec;
+        ticks+=add;
+        lastSec=cur;
+        paintHud();
+        if(add===1) tickSound(ticks%2===0);
+      }
+    } else {
+      lastSec=cur;
+    }
+    if(Math.floor(t*4)%2===0) $('hudTime').textContent='الوقت: '+clockStr(new Date());
+    try{ drawScene(dt); }catch(err){ window.__drawErr=String(err&&err.stack||err); }
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- events ---------- */
+  cv.addEventListener('pointerdown',function(e){
+    var r=cv.getBoundingClientRect();
+    var x=(e.clientX-r.left)*(cv._w/r.width);
+    var y=(e.clientY-r.top)*(cv._h/r.height);
+    var g=geo(), c=g.clock;
+    var d=Math.hypot(x-c.cx,y-c.cy);
+    if(d<c.r*1.05 || (Math.abs(x-c.cx)<c.r*0.5 && y>c.cy+c.r*0.9 && y<c.cy+c.r*2.4)){
+      setRunning(!running);
+    } else {
+      toast('دوس على الساعة نفسها');
+    }
+  });
+  $('btnToggle').addEventListener('click',function(){ setRunning(!running); });
+  $('btnSound').addEventListener('click',toggleSound);
+  $('btnWipe').addEventListener('click',function(){log=[];paintLog();toast('السجل اتمسح — العدّاد زي ما هو');});
+  Array.prototype.forEach.call(document.querySelectorAll('nav button'),function(b){
+    b.addEventListener('click',function(){
+      Array.prototype.forEach.call(document.querySelectorAll('nav button'),function(x){x.classList.remove('on');});
+      Array.prototype.forEach.call(document.querySelectorAll('main section'),function(x){x.classList.remove('on');});
+      b.classList.add('on'); $(b.getAttribute('data-go')).classList.add('on');
+    });
+  });
+  window.addEventListener('resize',function(){resize();});
+
+  window.__sa3a={state:function(){
+    return {ticks:ticks, hudTicks:parseInt($('hudTicks').textContent.replace(/\D/g,''),10),
+      running:running, time:clockStr(new Date()), hudTime:$('hudTime').textContent.replace('الوقت: ',''),
+      hudState:$('hudState').textContent.replace('التكّة: ',''),
+      logRows:$('logList').querySelectorAll('li').length,
+      logEntries:log.length,
+      logCount:parseInt($('logCount').textContent.replace(/\D/g,''),10)};
+  }};
+
+  lastSec=Math.floor(Date.now()/1000);
+  resize(); paintHud(); paintLog(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
