@@ -130,8 +130,8 @@
 
   function geo(){
     var W=cv._w,H=cv._h;
-    var R=Math.min(W*0.20,H*0.36);
-    return {W:W,H:H,clock:{cx:W*0.46,cy:H*0.36,r:R},shelf:{x:W*0.66,y:H*0.72,w:W*0.22,h:H*0.018},lamp:{x:W*0.12,y:H*0.12}};
+    var R=Math.min(W*0.155,H*0.255);
+    return {W:W,H:H,clock:{cx:W*0.44,cy:H*0.30,r:R},shelf:{x:W*0.70,y:H*0.66,w:W*0.20,h:H*0.018},lamp:{x:W*0.12,y:H*0.12}};
   }
 
   /* ---------- numbers ---------- */
@@ -217,8 +217,8 @@
 
     /* pendulum (behind the body) */
     var swing=Math.sin(t*Math.PI*2)*0.20;
-    var px=c.cx+Math.sin(swing)*c.r*1.55;
-    var py=c.cy+c.r*1.02+Math.cos(swing)*c.r*1.55;
+    var px=c.cx+Math.sin(swing)*c.r*1.25;
+    var py=c.cy+c.r*1.02+Math.cos(swing)*c.r*1.25;
     S.strokeStyle='#b9a37a';S.lineWidth=Math.max(2,c.r*0.030);
     S.beginPath();S.moveTo(c.cx,c.cy+c.r*0.98);S.lineTo(px,py);S.stroke();
     var bobR=Math.max(7,c.r*0.20);
@@ -303,10 +303,18 @@
     swg.addColorStop(0,'#8a6238');swg.addColorStop(1,'#452d18');
     S.fillStyle=swg;S.fillRect(shf.x,shf.y,shf.w,shf.h);
     S.fillStyle='rgba(255,232,190,.20)';S.fillRect(shf.x,shf.y,shf.w,H*0.003);
-    S.fillStyle='rgba(120,150,140,.65)';
-    rr(shf.x+shf.w*0.35,shf.y-H*0.058,shf.w*0.20,H*0.058,4);S.fill();
-    S.fillStyle='rgba(255,255,255,.16)';
-    rr(shf.x+shf.w*0.37,shf.y-H*0.052,shf.w*0.05,H*0.045,3);S.fill();
+    var vx=shf.x+shf.w*0.45, vh=H*0.070, vw=shf.w*0.20;
+    var vg=S.createLinearGradient(vx-vw/2,0,vx+vw/2,0);
+    vg.addColorStop(0,'#3f6b62');vg.addColorStop(0.4,'#6f9c90');vg.addColorStop(1,'#2c4b45');
+    S.fillStyle=vg;
+    S.beginPath();
+    S.moveTo(vx-vw*0.30,shf.y);
+    S.quadraticCurveTo(vx-vw*0.62,shf.y-vh*0.55,vx-vw*0.34,shf.y-vh);
+    S.lineTo(vx+vw*0.34,shf.y-vh);
+    S.quadraticCurveTo(vx+vw*0.62,shf.y-vh*0.55,vx+vw*0.30,shf.y);
+    S.closePath();S.fill();
+    S.fillStyle='rgba(255,255,255,.18)';
+    S.beginPath();S.ellipse(vx-vw*0.16,shf.y-vh*0.55,vw*0.09,vh*0.30,0.1,0,6.284);S.fill();
 
     /* dust */
     motes.forEach(function(mt){
